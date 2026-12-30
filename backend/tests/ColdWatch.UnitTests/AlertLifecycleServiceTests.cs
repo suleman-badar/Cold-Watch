@@ -46,13 +46,14 @@ public class AlertLifecycleServiceTests
 
         // Assert
         Assert.Equal(AlertState.Acknowledged, alert.State);
-        Assert.Equal(fixedTime, alert.AcknowledgedAt);
+
 
         repository.Verify(
             x => x.AddAcknowledgementAsync(
                 It.Is<AlertAcknowledgement>(a =>
                     a.AlertId == 1 &&
                     a.UserId == 5 &&
+                    a.AcknowledgedAt == fixedTime &&
                     a.Note == "Checked by user"),
                 It.IsAny<CancellationToken>()),
             Times.Once);
@@ -401,4 +402,93 @@ public class AlertLifecycleServiceTests
             Times.Never);
     }
 
+    [Fact]
+    public async Task AcknowledgeAlertAsync_SavesAcknowledgedAuditEvent()
+    {
+        var alert = new Alert
+        {
+            AlertId = 1,
+            State = AlertState.Open
+        };
+
+        var repository = new Mock<IAlertRepository>();
+        repository
+            .Setup(x => x.GetByIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(alert);
+
+        var unitOfWork = new Mock<IUnitOfWork>();
+        var eventRepository = new Mock<IAlertEventRepository>();
+
+        var fixedTime = new DateTimeOffset(
+            2026, 12, 29, 10, 0, 0, TimeSpan.Zero);
+
+        var clock = new Mock<IClock>();
+        clock.Setup(x => x.UtcNow).Returns(fixedTime);
+
+        var service = new AlertLifecycleService(
+            repository.Object,
+            unitOfWork.Object,
+            clock.Object,
+            eventRepository.Object);
+
+        await service.AcknowledgeAlertAsync(1, 5, "Checked by user");
+
+        Assert.Equal(AlertState.Acknowledged, alert.State);
+
+        eventRepository.Verify(
+            x => x.AddAsync(
+                It.Is<AlertEvent>(e =>
+                    e.AlertId == 1 &&
+                    e.EventType == AlertEventType.Acknowledged &&
+                    e.OccurredAt == fixedTime &&
+                    e.ActorUserId == 5),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task ResolveAlertAsync_SavesResolvedAuditEvent()
+    {
+        var alert = new Alert
+        {
+            AlertId = 1,
+            State = AlertState.Acknowledged
+        };
+
+        var repository = new Mock<IAlertRepository>();
+        repository
+            .Setup(x => x.GetByIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(alert);
+
+        var unitOfWork = new Mock<IUnitOfWork>();
+        var eventRepository = new Mock<IAlertEventRepository>();
+
+        var fixedTime = new DateTimeOffset(
+            2026, 12, 29, 10, 0, 0, TimeSpan.Zero);
+
+        var clock = new Mock<IClock>();
+        clock.Setup(x => x.UtcNow).Returns(fixedTime);
+
+        var service = new AlertLifecycleService(
+            repository.Object,
+            unitOfWork.Object,
+            clock.Object,
+            eventRepository.Object);
+
+        await service.ResolveAlertAsync(1, 5, "Issue fixed");
+
+        Assert.Equal(AlertState.Resolved, alert.State);
+
+        eventRepository.Verify(
+            x => x.AddAsync(
+                It.Is<AlertEvent>(e =>
+                    e.AlertId == 1 &&
+                    e.EventType == AlertEventType.Resolved &&
+                    e.OccurredAt == fixedTime &&
+                    e.ActorUserId == 5),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
 }
+

@@ -30,9 +30,12 @@ public class AlertRuleServiceTests
         var rule = new AlertRule
         {
             RuleName = "High Temperature",
+                Code = "TEST_RULE",
+                SustainedHours = 1,
+                HorizonHours = 24,
             Metric = RuleMetric.Temperature,
             Operator = RuleOperator.GreaterThan,
-            Threshold = 8,
+            ThresholdMargin = 8,
             Severity = AlertSeverity.Critical,
             EvaluationSource = RuleEvaluationSource.Both
         };
@@ -65,9 +68,12 @@ public class AlertRuleServiceTests
         var rule = new AlertRule
         {
             RuleName = " ",
+                Code = "TEST_RULE",
+                SustainedHours = 1,
+                HorizonHours = 24,
             Metric = RuleMetric.Temperature,
             Operator = RuleOperator.GreaterThan,
-            Threshold = 8,
+            ThresholdMargin = 8,
             Severity = AlertSeverity.Critical,
             EvaluationSource = RuleEvaluationSource.Both
         };
@@ -100,9 +106,12 @@ public class AlertRuleServiceTests
         var rule = new AlertRule
         {
             RuleName = "High Temperature",
+                Code = "TEST_RULE",
+                SustainedHours = 1,
+                HorizonHours = 24,
             Metric = RuleMetric.Temperature,
             Operator = RuleOperator.GreaterThan,
-            Threshold = 8,
+            ThresholdMargin = 8,
             Severity = AlertSeverity.Critical,
             EvaluationSource = RuleEvaluationSource.Both,
             Version = 0
@@ -136,9 +145,12 @@ public class AlertRuleServiceTests
         var rule = new AlertRule
         {
             RuleName = "Invalid Metric Rule",
+                Code = "TEST_RULE",
+                SustainedHours = 1,
+                HorizonHours = 24,
             Metric = (RuleMetric)999,
             Operator = RuleOperator.GreaterThan,
-            Threshold = 8,
+            ThresholdMargin = 8,
             Severity = AlertSeverity.Critical,
             EvaluationSource = RuleEvaluationSource.Both
         };
@@ -171,9 +183,12 @@ public class AlertRuleServiceTests
         var rule = new AlertRule
         {
             RuleName = "Invalid Operator Rule",
+                Code = "TEST_RULE",
+                SustainedHours = 1,
+                HorizonHours = 24,
             Metric = RuleMetric.Temperature,
             Operator = (RuleOperator)999,
-            Threshold = 8,
+            ThresholdMargin = 8,
             Severity = AlertSeverity.Critical,
             EvaluationSource = RuleEvaluationSource.Both
         };
@@ -206,9 +221,12 @@ public class AlertRuleServiceTests
         var rule = new AlertRule
         {
             RuleName = "Invalid Severity Rule",
+                Code = "TEST_RULE",
+                SustainedHours = 1,
+                HorizonHours = 24,
             Metric = RuleMetric.Temperature,
             Operator = RuleOperator.GreaterThan,
-            Threshold = 8,
+            ThresholdMargin = 8,
             Severity = (AlertSeverity)999,
             EvaluationSource = RuleEvaluationSource.Both
         };
@@ -241,9 +259,12 @@ public class AlertRuleServiceTests
         var rule = new AlertRule
         {
             RuleName = "Invalid Source Rule",
+                Code = "TEST_RULE",
+                SustainedHours = 1,
+                HorizonHours = 24,
             Metric = RuleMetric.Temperature,
             Operator = RuleOperator.GreaterThan,
-            Threshold = 8,
+            ThresholdMargin = 8,
             Severity = AlertSeverity.Critical,
             EvaluationSource = (RuleEvaluationSource)999
         };
@@ -272,9 +293,12 @@ public class AlertRuleServiceTests
             {
                 RuleId = 1,
                 RuleName = "High Temperature",
+                Code = "TEST_RULE",
+                SustainedHours = 1,
+                HorizonHours = 24,
                 Metric = RuleMetric.Temperature,
                 Operator = RuleOperator.GreaterThan,
-                Threshold = 8,
+                ThresholdMargin = 8,
                 Severity = AlertSeverity.Critical,
                 EvaluationSource = RuleEvaluationSource.Both
             }

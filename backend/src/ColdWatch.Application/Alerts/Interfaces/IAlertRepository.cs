@@ -1,16 +1,18 @@
 using ColdWatch.Domain.Entities;
+using ColdWatch.Domain.Enums;
 
 namespace ColdWatch.Application.Alerts.Interfaces;
 
 public interface IAlertRepository
 {
     Task<Alert?> GetByIdAsync(
-        int alertId,
+        long alertId,
         CancellationToken ct = default);
 
     Task<Alert?> GetActiveByIdentityAsync(
         int roomId,
-        string conditionKey,
+        int ruleId,
+        WeatherReadingKind sourceType,
         CancellationToken ct = default);
 
     Task CreateAsync(

@@ -1,4 +1,3 @@
-
 using ColdWatch.Application.Alerts.Interfaces;
 using ColdWatch.Application.Common.Interfaces;
 using ColdWatch.Domain.Entities;
@@ -12,19 +11,22 @@ public class AlertLifecycleService : IAlertLifecycleService
     private readonly IAlertRepository _alertRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IClock _clock;
+    private readonly IAlertEventRepository? _eventRepository;
 
     public AlertLifecycleService(
         IAlertRepository alertRepository,
         IUnitOfWork unitOfWork,
-        IClock clock)
+        IClock clock,
+        IAlertEventRepository? eventRepository = null)
     {
         _alertRepository = alertRepository;
         _unitOfWork = unitOfWork;
         _clock = clock;
+        _eventRepository = eventRepository;
     }
 
     public async Task AcknowledgeAlertAsync(
-        int alertId,
+        long alertId,
         int userId,
         string? note,
         CancellationToken ct = default)
@@ -49,9 +51,6 @@ public class AlertLifecycleService : IAlertLifecycleService
             Note = note
         };
 
-        alert.State = AlertState.Acknowledged;
-        alert.AcknowledgedAt = now;
-
         await _unitOfWork.BeginTransactionAsync(ct);
 
         try
@@ -59,7 +58,21 @@ public class AlertLifecycleService : IAlertLifecycleService
             await _alertRepository.AddAcknowledgementAsync(
                 acknowledgement, ct);
 
+            alert.State = AlertState.Acknowledged;
             await _alertRepository.UpdateAsync(alert, ct);
+
+            if (_eventRepository is not null)
+            {
+                await _eventRepository.AddAsync(new AlertEvent
+                {
+                    AlertId = alertId,
+                    EventType = AlertEventType.Acknowledged,
+                    OccurredAt = now,
+                    ActorUserId = userId,
+                    Payload = System.Text.Json.JsonSerializer.Serialize(
+                        new { note })
+                }, ct);
+            }
 
             await _unitOfWork.CommitAsync(ct);
         }
@@ -71,7 +84,7 @@ public class AlertLifecycleService : IAlertLifecycleService
     }
 
     public async Task ResolveAlertAsync(
-        int alertId,
+        long alertId,
         int userId,
         string? overrideReason,
         CancellationToken ct = default)
@@ -86,10 +99,37 @@ public class AlertLifecycleService : IAlertLifecycleService
             throw new DomainRuleViolationException(
                 "Alert is already resolved.");
 
-        alert.State = AlertState.Resolved;
-        alert.ResolvedAt = _clock.UtcNow;
-        alert.ResolutionReason = overrideReason;
+        var now = _clock.UtcNow;
 
-        await _alertRepository.UpdateAsync(alert, ct);
+        await _unitOfWork.BeginTransactionAsync(ct);
+
+        try
+        {
+            alert.State = AlertState.Resolved;
+            alert.ResolvedAt = now;
+            alert.ResolutionReason = overrideReason;
+
+            await _alertRepository.UpdateAsync(alert, ct);
+
+            if (_eventRepository is not null)
+            {
+                await _eventRepository.AddAsync(new AlertEvent
+                {
+                    AlertId = alertId,
+                    EventType = AlertEventType.Resolved,
+                    OccurredAt = now,
+                    ActorUserId = userId,
+                    Payload = System.Text.Json.JsonSerializer.Serialize(
+                        new { reason = overrideReason })
+                }, ct);
+            }
+
+            await _unitOfWork.CommitAsync(ct);
+        }
+        catch
+        {
+            await _unitOfWork.RollbackAsync(ct);
+            throw;
+        }
     }
 }
