@@ -106,7 +106,8 @@ export const Table = ({ rows, cols, actions, onRow, render = {}, emptyText = 'No
     </div>
   );
 
-// field: [name, type or array of options]; an option is a value or [value, label]
+// field: [name, type or array of options, settings]; an option is a value or [value, label]
+// selects are required unless the field's settings say { required: false }
 export function Form({ title, fields, initial = {}, submitLabel = 'Save', onSave, onClose }) {
   const [error, setError] = useState(''), [busy, setBusy] = useState(false);
 
@@ -136,11 +137,11 @@ export function Form({ title, fields, initial = {}, submitLabel = 'Save', onSave
           {onClose && <button type="button" className="btn-ghost btn-sm" onClick={onClose} aria-label="Close">✕</button>}
         </div>
         <div className="modal-fields">
-          {fields.map(([n, t = 'text'], idx) => (
+          {fields.map(([n, t = 'text', settings = {}], idx) => (
             <label key={n}>
               {label(n)}
               {Array.isArray(t) ? (
-                <select name={n} defaultValue={initial[n] !== undefined && initial[n] !== null ? String(initial[n]) : ''} autoFocus={idx === 0} required={!['metric', 'operator', 'locationId', 'region'].includes(n) || (n === 'locationId' && title.includes('room'))}>
+                <select name={n} defaultValue={initial[n] !== undefined && initial[n] !== null ? String(initial[n]) : ''} autoFocus={idx === 0} required={settings.required ?? true}>
                   {t.map(o => { const [v, l] = [].concat(o); return <option key={v} value={v}>{l ?? v}</option>; })}
                 </select>
               ) : (

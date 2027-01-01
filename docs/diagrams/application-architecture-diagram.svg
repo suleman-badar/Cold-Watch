@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 760" width="1160" height="760" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2e5964"/>
+    </marker>
+    <filter id="card" x="-3%" y="-3%" width="106%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0d2229" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+
+  <rect width="1160" height="760" fill="#f8fafc"/>
+  <rect x="0" y="0" width="1160" height="66" fill="#0d2229"/>
+  <text x="28" y="33" fill="#f5efe2" font-size="22" font-weight="700">ColdWatch: Application Architecture &amp; Layering Diagram</text>
+  <text x="28" y="52" fill="#a9d3d1" font-size="12.5">Four layer Clean Architecture (.NET 8 ColdWatch.sln) with strict inward project references and modular DI</text>
+
+  <!-- Layer 1: ColdWatch.Api -->
+  <rect x="40" y="92" width="840" height="128" rx="12" fill="#ffffff" stroke="#1e3a44" stroke-width="2" filter="url(#card)"/>
+  <rect x="40" y="92" width="840" height="30" rx="12" fill="#1e3a44"/>
+  <text x="56" y="112" fill="#f5efe2" font-size="13" font-weight="700">1. ColdWatch.Api  (Presentation &amp; Composition Root)</text>
+  <text x="56" y="142" fill="#0d2229" font-size="11.5" font-weight="600">Program.cs: <tspan font-weight="400" fill="#334155">AddCoreInfrastructure(), AddMasterDataAndStock(), AddRuleEngine(), AddWeatherAndSecurity(), DatabaseMigrator.Migrate()</tspan></text>
+  <text x="56" y="164" fill="#0d2229" font-size="11.5" font-weight="600">Middleware &amp; Auth: <tspan font-weight="400" fill="#334155">GlobalExceptionMiddleware (RFC 7807 ProblemDetails), JWT Bearer Auth, CORS (FrontendPolicy), Swashbuckle Swagger</tspan></text>
+  <text x="56" y="186" fill="#0d2229" font-size="11.5" font-weight="600">Thin Controllers (10): <tspan font-weight="400" fill="#334155">Auth, Users, Locations, Rooms, Products, Stock, Weather, Alerts, AlertRules, Health + ClaimsPrincipalExtensions</tspan></text>
+  <text x="56" y="206" fill="#64748b" font-size="10.5">References: ColdWatch.Application, ColdWatch.Infrastructure</text>
+
+  <!-- Layer 2: ColdWatch.Infrastructure -->
+  <rect x="40" y="262" width="840" height="142" rx="12" fill="#ffffff" stroke="#c27b00" stroke-width="2" filter="url(#card)"/>
+  <rect x="40" y="262" width="840" height="30" rx="12" fill="#c27b00"/>
+  <text x="56" y="282" fill="#ffffff" font-size="13" font-weight="700">2. ColdWatch.Infrastructure  (Persistence, Repositories, External I/O &amp; Background Worker)</text>
+  <text x="56" y="312" fill="#0d2229" font-size="11.5" font-weight="600">Persistence: <tspan font-weight="400" fill="#334155">NpgsqlConnectionFactory, DapperUnitOfWork, DapperConfiguration, DapperTypeHandlers, DatabaseMigrator (DbUp 000..003)</tspan></text>
+  <text x="56" y="334" fill="#0d2229" font-size="11.5" font-weight="600">Repositories (12): <tspan font-weight="400" fill="#334155">Location, StorageRoom, RoomRequirement, Product, StockMovement, User, Weather, WeatherReading, Alert, AlertRule, AlertEvent, AlertQuery</tspan></text>
+  <text x="56" y="356" fill="#0d2229" font-size="11.5" font-weight="600">External &amp; Worker: <tspan font-weight="400" fill="#334155">OpenMeteoClient (HttpClient + Resilience), WeatherIngestionService, WeatherIngestionWorker (BackgroundService)</tspan></text>
+  <text x="56" y="378" fill="#0d2229" font-size="11.5" font-weight="600">Security &amp; Time: <tspan font-weight="400" fill="#334155">JwtTokenService, BCryptPasswordHasher, SystemClock  |  Modular DI extensions (4 files)</tspan></text>
+  <text x="56" y="396" fill="#64748b" font-size="10.5">Implements interfaces from ColdWatch.Application. References: ColdWatch.Application, ColdWatch.Domain</text>
+
+  <!-- Layer 3: ColdWatch.Application -->
+  <rect x="40" y="446" width="840" height="132" rx="12" fill="#ffffff" stroke="#2e5964" stroke-width="2" filter="url(#card)"/>
+  <rect x="40" y="446" width="840" height="30" rx="12" fill="#2e5964"/>
+  <text x="56" y="466" fill="#ffffff" font-size="13" font-weight="700">3. ColdWatch.Application  (Business Services, Interfaces, DTOs &amp; Rules)</text>
+  <text x="56" y="496" fill="#0d2229" font-size="11.5" font-weight="600">Common Seams: <tspan font-weight="400" fill="#334155">IDbConnectionFactory, IUnitOfWork, IClock, PagedResult&lt;T&gt;</tspan></text>
+  <text x="56" y="518" fill="#0d2229" font-size="11.5" font-weight="600">Services: <tspan font-weight="400" fill="#334155">MasterDataService, StockService, AuthService, UserService, RuleEvaluationService, AlertLifecycleService, AlertRuleService, AlertQueryService</tspan></text>
+  <text x="56" y="540" fill="#0d2229" font-size="11.5" font-weight="600">Pure Rules &amp; DTOs: <tspan font-weight="400" fill="#334155">WeatherRules, AlertResolveRules, AuthDtos, MasterDataDtos, StockDtos, WeatherDtos, AlertDtos</tspan></text>
+  <text x="56" y="564" fill="#64748b" font-size="10.5">Zero SQL driver or ASP.NET imports. References: ColdWatch.Domain only</text>
+
+  <!-- Layer 4: ColdWatch.Domain -->
+  <rect x="40" y="618" width="840" height="110" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2.2" filter="url(#card)"/>
+  <rect x="40" y="618" width="840" height="30" rx="12" fill="#0f766e"/>
+  <text x="56" y="638" fill="#ffffff" font-size="13" font-weight="700">4. ColdWatch.Domain  (Core Entities, Enums &amp; Domain Exceptions: Zero NuGet Dependencies)</text>
+  <text x="56" y="668" fill="#0d2229" font-size="11.5" font-weight="600">Entities (11): <tspan font-weight="400" fill="#334155">Location, StorageRoom, RoomRequirement, Product, StockMovement, StockBalance, AppUser, WeatherReading, AlertRule, Alert, AlertAcknowledgement, AlertEvent</tspan></text>
+  <text x="56" y="690" fill="#0d2229" font-size="11.5" font-weight="600">Grouped Enums (3 files): <tspan font-weight="400" fill="#334155">AlertEnums.cs, RuleEnums.cs, OperationsEnums.cs (11 enums total)</tspan></text>
+  <text x="56" y="712" fill="#0d2229" font-size="11.5" font-weight="600">Domain Exceptions (1 file): <tspan font-weight="400" fill="#334155">DomainExceptions.cs (Validation, ForbiddenScope, NotFound, Conflict, DomainRuleViolation)</tspan></text>
+
+  <!-- Right Side: Test Projects -->
+  <rect x="920" y="262" width="210" height="142" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2" filter="url(#card)"/>
+  <rect x="920" y="262" width="210" height="30" rx="12" fill="#1d4ed8"/>
+  <text x="934" y="282" fill="#ffffff" font-size="12" font-weight="700">ColdWatch.IntegrationTests</text>
+  <text x="934" y="310" fill="#0d2229" font-size="11">Runs in CI against Postgres 16</text>
+  <text x="934" y="330" fill="#475569" font-size="10.5">MasterData &amp; Stock repos</text>
+  <text x="934" y="348" fill="#475569" font-size="10.5">RuleEngine &amp; Weather repos</text>
+  <text x="934" y="366" fill="#475569" font-size="10.5">User &amp; AlertQuery repos</text>
+  <text x="934" y="384" fill="#475569" font-size="10.5">Outage stale evaluation</text>
+
+  <rect x="920" y="446" width="210" height="132" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2" filter="url(#card)"/>
+  <rect x="920" y="446" width="210" height="30" rx="12" fill="#0f766e"/>
+  <text x="934" y="466" fill="#ffffff" font-size="12" font-weight="700">ColdWatch.UnitTests</text>
+  <text x="934" y="494" fill="#0d2229" font-size="11">78 fast unit tests (1 sec)</text>
+  <text x="934" y="514" fill="#475569" font-size="10.5">xUnit + Moq + FluentAssertions</text>
+  <text x="934" y="532" fill="#475569" font-size="10.5">Zero DB or HTTP dependencies</text>
+  <text x="934" y="550" fill="#475569" font-size="10.5">Tests Application + Domain</text>
+
+  <!-- Dependency arrows (strictly inward / downward) -->
+  <line x1="460" y1="220" x2="460" y2="260" stroke="#2e5964" stroke-width="2.2" marker-end="url(#dep)"/>
+  <text x="470" y="246" fill="#475569" font-size="11">DI wiring &amp; DbUp boot</text>
+
+  <path d="M 160 220 L 160 245 L 22 245 L 22 508 L 38 508" fill="none" stroke="#2e5964" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#dep)"/>
+
+  <line x1="460" y1="404" x2="460" y2="444" stroke="#2e5964" stroke-width="2.2" marker-end="url(#dep)"/>
+  <text x="470" y="430" fill="#475569" font-size="11">implements interfaces</text>
+
+  <line x1="460" y1="578" x2="460" y2="616" stroke="#2e5964" stroke-width="2.2" marker-end="url(#dep)"/>
+  <text x="470" y="602" fill="#475569" font-size="11">uses entities, enums &amp; exceptions</text>
+
+  <!-- Test arrows -->
+  <line x1="920" y1="333" x2="882" y2="333" stroke="#1d4ed8" stroke-width="2" marker-end="url(#dep)"/>
+  <line x1="920" y1="512" x2="882" y2="512" stroke="#0f766e" stroke-width="2" marker-end="url(#dep)"/>
+</svg>

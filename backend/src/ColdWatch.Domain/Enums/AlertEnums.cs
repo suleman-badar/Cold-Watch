@@ -8,3 +8,16 @@ public enum AlertEventType
     Acknowledged,
     Resolved
 }
+
+public enum AlertSeverity
+{
+    Warning,
+    Critical
+}
+
+public enum AlertState
+{
+    Open,
+    Acknowledged,
+    Resolved
+}

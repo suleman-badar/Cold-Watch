@@ -171,7 +171,7 @@ This log records every meaningful technical, schema, security and infrastructure
 * **Decision:** Provide multi stage Dockerfiles for `backend` (.NET 8 SDK → ASP.NET runtime on port `5057`) and `frontend` (Node 22 Vite build → `nginx:alpine` SPA fallback on port `5173`), wired with PostgreSQL 16 (`5432`) in `docker-compose.yml` so `docker compose up --build` starts the entire app with one command.
 * **Why in this app:** Eliminates local SDK, Node and PostgreSQL setup friction for teammates and demo evaluators.
 * **Tradeoffs of Full Stack Docker Compose in this app:**
-  * First build takes ~2 minutes to pull images and restore packages; frontend inside Docker defaults to `VITE_MOCK=true` until all backend endpoints are finished (overridable via `VITE_MOCK=false`).
+  * First build takes ~2 minutes to pull images and restore packages; frontend inside Docker defaults to `VITE_MOCK=false` (live API mode, overridable via `VITE_MOCK=true` for demo mode).
 * **Alternatives Considered and Why Dropped:**
   * **Docker for PostgreSQL only:** Kept as an optional local dev path in `README.md`, dropped as the only path because teammates still had to install matching .NET 8 and Node versions manually.
 
@@ -225,3 +225,14 @@ This log records every meaningful technical, schema, security and infrastructure
   * Rule service logic must wrap deactivation + insert of the new version inside `IUnitOfWork` and respect the `ux_alert_rule_active_code` partial unique index.
 * **Alternatives Considered and Why Dropped:**
   * **Overwrite thresholds in place via `UPDATE`:** Simpler endpoint, dropped because it corrupts auditability for historical alerts referencing that `rule_id`.
+
+## ADR 22: Group Domain Enums and Exceptions by Domain Area
+
+* **Status:** Accepted
+* **Decision:** Consolidate the 11 single enum files and 5 single exception files in `ColdWatch.Domain` into 4 cohesive files while keeping namespaces (`ColdWatch.Domain.Enums` and `ColdWatch.Domain.Exceptions`) and type definitions unchanged: `AlertEnums.cs`, `RuleEnums.cs`, `OperationsEnums.cs` and `DomainExceptions.cs`.
+* **Why in this app:** Removes visual folder clutter from 16 tiny files (3 to 12 lines each) without changing any calling code, tests, SQL mappings or API contracts.
+* **Tradeoffs of Grouping by Domain Area in this app:**
+  * Departs from strict one type per file .NET style rules (`SA1649`) and makes locating a single type by filename slightly slower in editors that rely on filename matching rather than symbol search.
+* **Alternatives Considered and Why Dropped:**
+  * **Keep 16 separate files:** Standard .NET convention, dropped by project owner preference to reduce clutter for tiny types.
+  * **One single `Enums.cs` file:** Even fewer files, dropped in favor of domain area grouping so unrelated enums (alerts, rules and operations) stay organized.
