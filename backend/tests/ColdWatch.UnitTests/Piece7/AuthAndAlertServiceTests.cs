@@ -75,10 +75,10 @@ public class AuthAndAlertServiceTests
     [InlineData("Heat", 3, 5, 40, 30, null, null, null, false)]
     [InlineData("Cold", 2, 5, 40, 6, null, null, null, true)]
     [InlineData("Cold", 2, 5, 40, 15, null, null, null, false)]
-    [InlineData("HumidHigh", 5, null, null, null, 40, 90, 86, true)]
-    [InlineData("HumidHigh", 5, null, null, null, 40, 90, 70, false)]
-    [InlineData("HumidLow", 5, null, null, null, 40, 90, 44, true)]
-    [InlineData("HumidLow", 5, null, null, null, 40, 90, 60, false)]
+    [InlineData("HumidHigh", 10, null, null, null, 30, 70, 82, true)]
+    [InlineData("HumidHigh", 10, null, null, null, 30, 70, 75, false)]
+    [InlineData("HumidLow", 10, null, null, null, 80, 95, 68, true)]
+    [InlineData("HumidLow", 10, null, null, null, 80, 95, 75, false)]
     public void AlertResolveRules_ChecksTemperatureAndHumidityConditions(
         string condition, decimal margin,
         int? ambientMin, int? ambientMax, int? latestTemp,

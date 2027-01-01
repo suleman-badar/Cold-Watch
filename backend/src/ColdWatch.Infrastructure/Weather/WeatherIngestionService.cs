@@ -106,6 +106,12 @@ public sealed class WeatherIngestionService : IWeatherIngestionService
                 ex.Message,
                 ct);
 
+            var staleRules = scope.ServiceProvider
+                .GetService<IRuleEvaluationService>();
+
+            if (staleRules is not null)
+                await staleRules.EvaluateLocationWeatherAsync(city.Id, ct);
+
             return false;
         }
 

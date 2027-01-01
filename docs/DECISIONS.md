@@ -171,7 +171,7 @@ This log records every meaningful technical, schema, security and infrastructure
 * **Decision:** Provide multi stage Dockerfiles for `backend` (.NET 8 SDK → ASP.NET runtime on port `5057`) and `frontend` (Node 22 Vite build → `nginx:alpine` SPA fallback on port `5173`), wired with PostgreSQL 16 (`5432`) in `docker-compose.yml` so `docker compose up --build` starts the entire app with one command.
 * **Why in this app:** Eliminates local SDK, Node and PostgreSQL setup friction for teammates and demo evaluators.
 * **Tradeoffs of Full Stack Docker Compose in this app:**
-  * First build takes ~2 minutes to pull images and restore packages; frontend inside Docker defaults to `VITE_MOCK=true` until all backend endpoints are finished (overridable via `VITE_MOCK=false`).
+  * First build takes ~2 minutes to pull images and restore packages; frontend inside Docker defaults to `VITE_MOCK=false` (live API mode, overridable via `VITE_MOCK=true` for demo mode).
 * **Alternatives Considered and Why Dropped:**
   * **Docker for PostgreSQL only:** Kept as an optional local dev path in `README.md`, dropped as the only path because teammates still had to install matching .NET 8 and Node versions manually.
 

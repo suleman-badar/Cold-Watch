@@ -1,0 +1,254 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 860" width="1320" height="860" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="fk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <filter id="sh" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0d2229" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+
+  <rect width="1320" height="860" fill="#f8fafc"/>
+  <rect x="0" y="0" width="1320" height="66" fill="#0d2229"/>
+  <text x="28" y="33" fill="#f5efe2" font-size="22" font-weight="700">ColdWatch: Entity Relationship Diagram (PostgreSQL 16)</text>
+  <text x="28" y="52" fill="#a9d3d1" font-size="12.5">14 relational tables from 001_InitialSchema.sql  |  UTC TIMESTAMPTZ  |  NUMERIC measures  |  Append only audit trails</text>
+
+  <!-- ROW 1: Auth & Locations -->
+  <!-- role -->
+  <rect x="28" y="95" width="185" height="90" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="28" y="95" width="185" height="26" rx="8" fill="#0f766e"/>
+  <text x="40" y="113" fill="#ffffff" font-size="12" font-weight="700">role</text>
+  <text x="40" y="138" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id SMALLINT</text>
+  <text x="40" y="156" fill="#334155" font-size="11">UQ name TEXT</text>
+  <text x="40" y="172" fill="#64748b" font-size="10">Operator | RegionalMgr | Admin</text>
+
+  <!-- app_user -->
+  <rect x="255" y="95" width="215" height="145" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="255" y="95" width="215" height="26" rx="8" fill="#0f766e"/>
+  <text x="267" y="113" fill="#ffffff" font-size="12" font-weight="700">app_user</text>
+  <text x="267" y="138" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id INT</text>
+  <text x="267" y="154" fill="#334155" font-size="11">UQ public_id UUID</text>
+  <text x="267" y="170" fill="#334155" font-size="11">UQ username TEXT</text>
+  <text x="267" y="186" fill="#334155" font-size="11">password_hash TEXT</text>
+  <text x="267" y="202" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> role_id -&gt; role.id</text>
+  <text x="267" y="218" fill="#334155" font-size="11">is_active BOOL, created_at</text>
+
+  <!-- user_scope -->
+  <rect x="512" y="95" width="215" height="118" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="512" y="95" width="215" height="26" rx="8" fill="#0f766e"/>
+  <text x="524" y="113" fill="#ffffff" font-size="12" font-weight="700">user_scope</text>
+  <text x="524" y="138" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id INT</text>
+  <text x="524" y="154" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> user_id -&gt; app_user.id</text>
+  <text x="524" y="170" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> location_id -&gt; location.id</text>
+  <text x="524" y="186" fill="#334155" font-size="11">region TEXT</text>
+  <text x="524" y="202" fill="#64748b" font-size="10">CHECK (location_id OR region)</text>
+
+  <!-- location -->
+  <rect x="780" y="95" width="225" height="155" rx="8" fill="#ffffff" stroke="#2e5964" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="780" y="95" width="225" height="26" rx="8" fill="#2e5964"/>
+  <text x="792" y="113" fill="#ffffff" font-size="12" font-weight="700">location</text>
+  <text x="792" y="138" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id INT</text>
+  <text x="792" y="154" fill="#334155" font-size="11">UQ name TEXT</text>
+  <text x="792" y="170" fill="#334155" font-size="11">latitude, longitude NUMERIC</text>
+  <text x="792" y="186" fill="#334155" font-size="11">provider_key TEXT</text>
+  <text x="792" y="202" fill="#334155" font-size="11">iana_timezone TEXT</text>
+  <text x="792" y="218" fill="#334155" font-size="11">region TEXT</text>
+  <text x="792" y="234" fill="#334155" font-size="11">is_active BOOL</text>
+
+  <!-- weather_fetch -->
+  <rect x="1060" y="95" width="230" height="135" rx="8" fill="#ffffff" stroke="#c27b00" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="1060" y="95" width="230" height="26" rx="8" fill="#c27b00"/>
+  <text x="1072" y="113" fill="#ffffff" font-size="12" font-weight="700">weather_fetch</text>
+  <text x="1072" y="138" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id BIGINT</text>
+  <text x="1072" y="154" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> location_id -&gt; location.id</text>
+  <text x="1072" y="170" fill="#334155" font-size="11">fetched_at TIMESTAMPTZ</text>
+  <text x="1072" y="186" fill="#334155" font-size="11">success BOOL</text>
+  <text x="1072" y="202" fill="#334155" font-size="11">http_status INT, error TEXT</text>
+
+  <!-- ROW 2: Master Data & Weather -->
+  <!-- product -->
+  <rect x="28" y="315" width="215" height="145" rx="8" fill="#ffffff" stroke="#2e5964" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="28" y="315" width="215" height="26" rx="8" fill="#2e5964"/>
+  <text x="40" y="333" fill="#ffffff" font-size="12" font-weight="700">product</text>
+  <text x="40" y="358" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id INT</text>
+  <text x="40" y="374" fill="#334155" font-size="11">UQ name TEXT</text>
+  <text x="40" y="390" fill="#334155" font-size="11">unit TEXT</text>
+  <text x="40" y="406" fill="#334155" font-size="11">min_temp_c, max_temp_c</text>
+  <text x="40" y="422" fill="#334155" font-size="11">min_humidity, max_humidity</text>
+  <text x="40" y="438" fill="#334155" font-size="11">is_active BOOL</text>
+
+  <!-- stock_movement -->
+  <rect x="280" y="315" width="230" height="175" rx="8" fill="#ffffff" stroke="#2e5964" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="280" y="315" width="230" height="26" rx="8" fill="#2e5964"/>
+  <text x="292" y="333" fill="#ffffff" font-size="12" font-weight="700">stock_movement (append only)</text>
+  <text x="292" y="358" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id BIGINT</text>
+  <text x="292" y="374" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> room_id -&gt; storage_room.id</text>
+  <text x="292" y="390" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> product_id -&gt; product.id</text>
+  <text x="292" y="406" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> recorded_by -&gt; app_user.id</text>
+  <text x="292" y="422" fill="#334155" font-size="11">quantity NUMERIC (&gt; 0)</text>
+  <text x="292" y="438" fill="#334155" font-size="11">direction ('In' | 'Out')</text>
+  <text x="292" y="454" fill="#334155" font-size="11">occurred_at, recorded_at, note</text>
+  <text x="292" y="474" fill="#9b2c32" font-size="10" font-weight="600">Trigger blocks UPDATE / DELETE</text>
+
+  <!-- storage_room -->
+  <rect x="550" y="315" width="225" height="145" rx="8" fill="#ffffff" stroke="#2e5964" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="550" y="315" width="225" height="26" rx="8" fill="#2e5964"/>
+  <text x="562" y="333" fill="#ffffff" font-size="12" font-weight="700">storage_room</text>
+  <text x="562" y="358" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id INT</text>
+  <text x="562" y="374" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> location_id -&gt; location.id</text>
+  <text x="562" y="390" fill="#334155" font-size="11">name TEXT (UQ with location_id)</text>
+  <text x="562" y="406" fill="#334155" font-size="11">capacity NUMERIC, capacity_unit</text>
+  <text x="562" y="422" fill="#334155" font-size="11">status TEXT</text>
+  <text x="562" y="438" fill="#64748b" font-size="10">Operational | Maintenance | Offline</text>
+
+  <!-- room_requirement -->
+  <rect x="815" y="315" width="220" height="165" rx="8" fill="#ffffff" stroke="#2e5964" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="815" y="315" width="220" height="26" rx="8" fill="#2e5964"/>
+  <text x="827" y="333" fill="#ffffff" font-size="12" font-weight="700">room_requirement (versioned)</text>
+  <text x="827" y="358" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id INT</text>
+  <text x="827" y="374" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> room_id -&gt; storage_room.id</text>
+  <text x="827" y="390" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> created_by -&gt; app_user.id</text>
+  <text x="827" y="406" fill="#334155" font-size="11">min_temp_c, max_temp_c</text>
+  <text x="827" y="422" fill="#334155" font-size="11">min_humidity, max_humidity</text>
+  <text x="827" y="438" fill="#334155" font-size="11">ambient_min_c, ambient_max_c</text>
+  <text x="827" y="454" fill="#334155" font-size="11">UQ(room_id, effective_from)</text>
+
+  <!-- weather_reading -->
+  <rect x="1065" y="315" width="225" height="165" rx="8" fill="#ffffff" stroke="#c27b00" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="1065" y="315" width="225" height="26" rx="8" fill="#c27b00"/>
+  <text x="1077" y="333" fill="#ffffff" font-size="12" font-weight="700">weather_reading</text>
+  <text x="1077" y="358" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id BIGINT</text>
+  <text x="1077" y="374" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> location_id -&gt; location.id</text>
+  <text x="1077" y="390" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> weather_fetch_id -&gt; fetch.id</text>
+  <text x="1077" y="406" fill="#334155" font-size="11">applies_at, fetched_at UTC</text>
+  <text x="1077" y="422" fill="#334155" font-size="11">temperature_c, humidity_pct</text>
+  <text x="1077" y="438" fill="#334155" font-size="11">kind ('Observation' | 'Forecast')</text>
+  <text x="1077" y="458" fill="#64748b" font-size="9.5">UQ(location_id,kind,applies_at,fetched_at)</text>
+
+  <!-- ROW 3: Alerts & Audit -->
+  <!-- alert_rule -->
+  <rect x="28" y="555" width="265" height="240" rx="8" fill="#ffffff" stroke="#9b2c32" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="28" y="555" width="265" height="26" rx="8" fill="#9b2c32"/>
+  <text x="40" y="573" fill="#ffffff" font-size="12" font-weight="700">alert_rule (versioned)</text>
+  <text x="40" y="598" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id INT</text>
+  <text x="40" y="614" fill="#334155" font-size="11">code TEXT, version INT (UQ pair)</text>
+  <text x="40" y="630" fill="#334155" font-size="11">rule_name TEXT</text>
+  <text x="40" y="646" fill="#334155" font-size="11">condition (Heat|Cold|Humid*|StaleData)</text>
+  <text x="40" y="662" fill="#334155" font-size="11">metric (Temperature|Humidity|NULL)</text>
+  <text x="40" y="678" fill="#334155" font-size="11">operator, threshold_margin NUMERIC</text>
+  <text x="40" y="694" fill="#334155" font-size="11">sustained_hours, horizon_hours INT</text>
+  <text x="40" y="710" fill="#334155" font-size="11">evaluation_source, severity</text>
+  <text x="40" y="726" fill="#334155" font-size="11">is_active BOOL, created_at, updated_at</text>
+  <text x="40" y="750" fill="#9b2c32" font-size="10" font-weight="600">Partial UQ: (code) WHERE is_active</text>
+
+  <!-- alert -->
+  <rect x="355" y="555" width="330" height="270" rx="8" fill="#ffffff" stroke="#9b2c32" stroke-width="2" filter="url(#sh)"/>
+  <rect x="355" y="555" width="330" height="26" rx="8" fill="#9b2c32"/>
+  <text x="367" y="573" fill="#ffffff" font-size="12" font-weight="700">alert</text>
+  <text x="367" y="598" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id BIGINT</text>
+  <text x="367" y="614" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> room_id -&gt; storage_room.id</text>
+  <text x="367" y="630" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> rule_id -&gt; alert_rule.id</text>
+  <text x="367" y="646" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> weather_reading_id -&gt; weather_reading.id</text>
+  <text x="367" y="662" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> room_requirement_id -&gt; room_requirement.id</text>
+  <text x="367" y="680" fill="#334155" font-size="11">source_type, severity, state</text>
+  <text x="367" y="696" fill="#334155" font-size="11">raised_at, updated_at, resolved_at</text>
+  <text x="367" y="712" fill="#334155" font-size="11">resolution_reason, repeat_count, rule_version</text>
+  <text x="367" y="728" fill="#334155" font-size="11">threshold_snapshot, last_evaluated_at</text>
+  <text x="367" y="744" fill="#334155" font-size="11">rule_snapshot JSONB, stock_snapshot JSONB</text>
+  <text x="367" y="768" fill="#9b2c32" font-size="10" font-weight="600">Partial UQ ux_alert_active:</text>
+  <text x="367" y="784" fill="#9b2c32" font-size="10">(room_id, rule_id, source_type) WHERE state IN ('Open','Acknowledged')</text>
+
+  <!-- alert_acknowledgement -->
+  <rect x="745" y="555" width="250" height="130" rx="8" fill="#ffffff" stroke="#9b2c32" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="745" y="555" width="250" height="26" rx="8" fill="#9b2c32"/>
+  <text x="757" y="573" fill="#ffffff" font-size="12" font-weight="700">alert_acknowledgement</text>
+  <text x="757" y="598" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id BIGINT</text>
+  <text x="757" y="614" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> alert_id -&gt; alert.id</text>
+  <text x="757" y="630" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> user_id -&gt; app_user.id</text>
+  <text x="757" y="646" fill="#334155" font-size="11">acknowledged_at TIMESTAMPTZ</text>
+  <text x="757" y="662" fill="#334155" font-size="11">note TEXT</text>
+
+  <!-- alert_event -->
+  <rect x="1035" y="555" width="255" height="145" rx="8" fill="#ffffff" stroke="#9b2c32" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="1035" y="555" width="255" height="26" rx="8" fill="#9b2c32"/>
+  <text x="1047" y="573" fill="#ffffff" font-size="12" font-weight="700">alert_event (append only history)</text>
+  <text x="1047" y="598" fill="#0d2229" font-size="11"><tspan font-weight="700">PK</tspan> id BIGINT</text>
+  <text x="1047" y="614" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> alert_id -&gt; alert.id</text>
+  <text x="1047" y="630" fill="#1d4ed8" font-size="11"><tspan font-weight="700">FK</tspan> actor_user_id -&gt; app_user.id</text>
+  <text x="1047" y="646" fill="#334155" font-size="11">event_type (Raised|Repeated|Ack|Res)</text>
+  <text x="1047" y="662" fill="#334155" font-size="11">occurred_at TIMESTAMPTZ</text>
+  <text x="1047" y="678" fill="#334155" font-size="11">payload JSONB</text>
+
+  <!-- Relationship lines -->
+  <!-- role 1 -> N app_user -->
+  <line x1="213" y1="145" x2="253" y2="145" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="218" y="138" fill="#475569" font-size="10">1..N</text>
+
+  <!-- app_user 1 -> N user_scope -->
+  <line x1="470" y1="150" x2="510" y2="150" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="475" y="143" fill="#475569" font-size="10">1..N</text>
+
+  <!-- location 1 -> N user_scope -->
+  <line x1="780" y1="155" x2="729" y2="155" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="742" y="148" fill="#475569" font-size="10">1..N</text>
+
+  <!-- location 1 -> N weather_fetch -->
+  <line x1="1005" y1="155" x2="1058" y2="155" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="1018" y="148" fill="#475569" font-size="10">1..N</text>
+
+  <!-- weather_fetch 1 -> N weather_reading -->
+  <line x1="1175" y1="230" x2="1175" y2="313" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="1182" y="278" fill="#475569" font-size="10">1..N</text>
+
+  <!-- location 1 -> N weather_reading -->
+  <path d="M 1005 235 L 1110 235 L 1110 313" fill="none" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#fk)"/>
+
+  <!-- location 1 -> N storage_room -->
+  <path d="M 855 250 L 855 280 L 662 280 L 662 313" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="670" y="274" fill="#475569" font-size="10">1..N</text>
+
+  <!-- storage_room 1 -> N room_requirement -->
+  <line x1="775" y1="385" x2="813" y2="385" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="780" y="378" fill="#475569" font-size="10">1..N</text>
+
+  <!-- storage_room 1 -> N stock_movement -->
+  <line x1="550" y1="385" x2="512" y2="385" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="518" y="378" fill="#475569" font-size="10">1..N</text>
+
+  <!-- product 1 -> N stock_movement -->
+  <line x1="243" y1="385" x2="278" y2="385" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="247" y="378" fill="#475569" font-size="10">1..N</text>
+
+  <!-- app_user 1 -> N stock_movement -->
+  <path d="M 360 240 L 360 313" fill="none" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#fk)"/>
+
+  <!-- alert_rule 1 -> N alert -->
+  <line x1="293" y1="640" x2="353" y2="640" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="308" y="633" fill="#475569" font-size="10">1..N</text>
+
+  <!-- storage_room 1 -> N alert -->
+  <path d="M 620 460 L 620 553" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="627" y="514" fill="#475569" font-size="10">1..N</text>
+
+  <!-- room_requirement 1 -> N alert -->
+  <path d="M 860 480 L 860 518 L 650 518 L 650 553" fill="none" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#fk)"/>
+
+  <!-- weather_reading 1 -> N alert -->
+  <path d="M 1140 480 L 1140 532 L 672 532 L 672 553" fill="none" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#fk)"/>
+
+  <!-- alert 1 -> N alert_acknowledgement -->
+  <line x1="685" y1="615" x2="743" y2="615" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="698" y="608" fill="#475569" font-size="10">1..N</text>
+
+  <!-- alert 1 -> N alert_event -->
+  <path d="M 685 735 L 1160 735 L 1160 702" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#fk)"/>
+  <text x="890" y="728" fill="#475569" font-size="10">1..N (audit timeline)</text>
+
+  <!-- Legend -->
+  <rect x="745" y="760" width="545" height="65" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="762" y="782" fill="#0d2229" font-size="11.5" font-weight="700">Legend</text>
+  <rect x="762" y="794" width="12" height="12" rx="2" fill="#0f766e"/><text x="780" y="804" fill="#334155" font-size="10.5">Identity &amp; RBAC</text>
+  <rect x="885" y="794" width="12" height="12" rx="2" fill="#2e5964"/><text x="903" y="804" fill="#334155" font-size="10.5">Master Data &amp; Stock</text>
+  <rect x="1030" y="794" width="12" height="12" rx="2" fill="#c27b00"/><text x="1048" y="804" fill="#334155" font-size="10.5">Weather</text>
+  <rect x="1115" y="794" width="12" height="12" rx="2" fill="#9b2c32"/><text x="1133" y="804" fill="#334155" font-size="10.5">Alerts &amp; Audit</text>
+</svg>

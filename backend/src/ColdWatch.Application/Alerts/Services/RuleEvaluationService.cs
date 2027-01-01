@@ -2,6 +2,7 @@
 using ColdWatch.Application.Alerts.Exceptions;
 using ColdWatch.Application.Alerts.Interfaces;
 using ColdWatch.Application.Common.Interfaces;
+using ColdWatch.Application.Stock.Interfaces;
 using ColdWatch.Domain.Entities;
 using ColdWatch.Domain.Enums;
 
@@ -10,10 +11,14 @@ namespace ColdWatch.Application.Alerts.Services;
 public sealed class RuleEvaluationService : IRuleEvaluationService
 {
     private static readonly TimeSpan CurrentWeatherMaxAge =
-    	TimeSpan.FromHours(2);
+        TimeSpan.FromHours(2);
 
     private static readonly TimeSpan ForecastMaxAge =
-    	TimeSpan.FromHours(6);
+        TimeSpan.FromHours(6);
+
+    private const decimal TemperatureHysteresisC = 1m;
+    private const decimal HumidityHysteresisPct = 2m;
+
     private readonly IAlertRuleRepository _rules;
     private readonly IWeatherReadingRepository _readings;
     private readonly IRoomRequirementRepository _requirements;
@@ -21,6 +26,7 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
     private readonly IClock _clock;
     private readonly IUnitOfWork? _unitOfWork;
     private readonly IAlertEventRepository? _eventRepository;
+    private readonly IStockMovementRepository? _stockRepository;
 
     public RuleEvaluationService(
         IAlertRuleRepository rules,
@@ -29,7 +35,8 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
         IAlertRepository alerts,
         IClock clock,
         IUnitOfWork? unitOfWork = null,
-        IAlertEventRepository? eventRepository = null)
+        IAlertEventRepository? eventRepository = null,
+        IStockMovementRepository? stockRepository = null)
     {
         _rules = rules;
         _readings = readings;
@@ -38,6 +45,7 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
         _clock = clock;
         _unitOfWork = unitOfWork;
         _eventRepository = eventRepository;
+        _stockRepository = stockRepository;
     }
 
     public async Task EvaluateLocationWeatherAsync(
@@ -55,7 +63,7 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
             return;
 
         var maximumLookback = rules
-            .Where(r => r.Condition is RuleCondition.Heat or RuleCondition.Cold)
+            .Where(r => r.Condition is RuleCondition.Heat or RuleCondition.Cold or RuleCondition.HumidHigh or RuleCondition.HumidLow)
             .Select(r => Math.Max(r.HorizonHours, r.SustainedHours))
             .DefaultIfEmpty(48)
             .Max();
@@ -81,12 +89,17 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
                     continue;
                 }
 
-                if (rule.Condition is not (RuleCondition.Heat or RuleCondition.Cold))
+                if (rule.Condition is not (RuleCondition.Heat or RuleCondition.Cold or RuleCondition.HumidHigh or RuleCondition.HumidLow))
                     continue;
 
-                var threshold = rule.Condition == RuleCondition.Heat
-                    ? room.AmbientMaxC - rule.ThresholdMargin
-                    : room.AmbientMinC + rule.ThresholdMargin;
+                var threshold = rule.Condition switch
+                {
+                    RuleCondition.Heat => room.AmbientMaxC - rule.ThresholdMargin,
+                    RuleCondition.Cold => room.AmbientMinC + rule.ThresholdMargin,
+                    RuleCondition.HumidHigh => room.MaxHumidity + rule.ThresholdMargin,
+                    RuleCondition.HumidLow => room.MinHumidity - rule.ThresholdMargin,
+                    _ => 0m
+                };
 
                 var sourceKinds = rule.EvaluationSource switch
                 {
@@ -162,7 +175,20 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
                         threshold);
 
                     if (trigger is null)
+                    {
+                        if (source == WeatherReadingKind.Observation && active is not null)
+                        {
+                            await TryRecoverObservationAsync(
+                                active,
+                                candidates,
+                                rule,
+                                threshold,
+                                now,
+                                ct);
+                        }
+
                         continue;
+                    }
 
                     if (active is not null)
                     {
@@ -202,6 +228,8 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
                         continue;
                     }
 
+                    var stockSnapshot = await BuildStockSnapshotAsync(room.RoomId, now);
+
                     var alert = new Alert
                     {
                         RoomId = room.RoomId,
@@ -224,7 +252,8 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
                             rule.SustainedHours,
                             rule.HorizonHours,
                             Severity = rule.Severity.ToString()
-                        })
+                        }),
+                        StockSnapshot = stockSnapshot
                     };
 
                     if (_unitOfWork is null || _eventRepository is null)
@@ -407,6 +436,82 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
         }
     }
 
+    private async Task<bool> TryRecoverObservationAsync(
+        Alert active,
+        IReadOnlyList<WeatherReading> freshObservations,
+        AlertRule rule,
+        decimal threshold,
+        DateTimeOffset now,
+        CancellationToken ct)
+    {
+        if (_unitOfWork is null || _eventRepository is null || freshObservations.Count == 0)
+            return false;
+
+        var recoveryThreshold = rule.Condition switch
+        {
+            RuleCondition.Heat => threshold - TemperatureHysteresisC,
+            RuleCondition.Cold => threshold + TemperatureHysteresisC,
+            RuleCondition.HumidHigh => threshold - HumidityHysteresisPct,
+            RuleCondition.HumidLow => threshold + HumidityHysteresisPct,
+            _ => threshold
+        };
+
+        if (!HasSustainedSafePeriod(freshObservations, rule, recoveryThreshold))
+            return false;
+
+        await _unitOfWork.BeginTransactionAsync(ct);
+
+        try
+        {
+            active.State = AlertState.Resolved;
+            active.ResolvedAt = now;
+            active.ResolutionReason = "ConditionRecovered";
+            active.LastEvaluatedAt = now;
+
+            await _alerts.UpdateAsync(active, ct);
+
+            await _eventRepository.AddAsync(new AlertEvent
+            {
+                AlertId = active.AlertId,
+                EventType = AlertEventType.Resolved,
+                OccurredAt = now,
+                ActorUserId = null,
+                Payload = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    reason = "ConditionRecovered",
+                    recoveryThreshold
+                })
+            }, ct);
+
+            await _unitOfWork.CommitAsync(ct);
+            return true;
+        }
+        catch
+        {
+            await _unitOfWork.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    private async Task<string> BuildStockSnapshotAsync(int roomId, DateTimeOffset now)
+    {
+        if (_stockRepository is null)
+            return "{}";
+
+        var balances = await _stockRepository.BalancesAsync(roomId, now);
+        return System.Text.Json.JsonSerializer.Serialize(new
+        {
+            asOf = now,
+            items = balances.Select(b => new
+            {
+                b.ProductId,
+                b.ProductName,
+                b.Unit,
+                b.OnHand
+            })
+        });
+    }
+
     private static bool HasSustainedSafePeriod(
         IReadOnlyList<WeatherReading> readings,
         AlertRule rule,
@@ -417,9 +522,14 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
 
         foreach (var reading in readings.OrderBy(r => r.AppliesAt))
         {
-            var isSafe = rule.Condition == RuleCondition.Heat
-                ? reading.TemperatureC < threshold
-                : reading.TemperatureC > threshold;
+            var isSafe = rule.Condition switch
+            {
+                RuleCondition.Heat => reading.TemperatureC < threshold,
+                RuleCondition.Cold => reading.TemperatureC > threshold,
+                RuleCondition.HumidHigh => reading.Humidity < threshold,
+                RuleCondition.HumidLow => reading.Humidity > threshold,
+                _ => false
+            };
 
             if (!isSafe)
             {
@@ -461,12 +571,12 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
 
         foreach (var reading in readings.OrderBy(r => r.AppliesAt))
         {
-            var temperature = reading.TemperatureC;
-
             var isDangerous = rule.Condition switch
             {
-                RuleCondition.Heat => temperature >= threshold,
-                RuleCondition.Cold => temperature <= threshold,
+                RuleCondition.Heat => reading.TemperatureC >= threshold,
+                RuleCondition.Cold => reading.TemperatureC <= threshold,
+                RuleCondition.HumidHigh => reading.Humidity >= threshold,
+                RuleCondition.HumidLow => reading.Humidity <= threshold,
                 _ => false
             };
 
@@ -597,6 +707,8 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
             }
             else
             {
+                var staleStockSnapshot = await BuildStockSnapshotAsync(room.RoomId, now);
+
                 var alert = new Alert
                 {
                     RoomId = room.RoomId,
@@ -617,7 +729,8 @@ public sealed class RuleEvaluationService : IRuleEvaluationService
                         rule.HorizonHours,
                         Severity = rule.Severity.ToString(),
                         LatestSuccessfulObservationAt = latestFetchAt.Value
-                    })
+                    }),
+                    StockSnapshot = staleStockSnapshot
                 };
 
                 await _alerts.CreateAsync(alert, ct);
