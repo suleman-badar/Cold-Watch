@@ -10,6 +10,10 @@ export function Admin() {
   const rulesSummary = useLoad(signal => get('/alert-rules', { includeInactive: true }, signal));
   const usersSummary = useLoad(signal => get('/users', undefined, signal));
 
+  const locationData = useLoad(signal => get('/locations', undefined, signal));
+  const locations = list(locationData.data);
+  const regions = [...new Set(locations.map(l => l.region).filter(Boolean))];
+
   const rules = list(rulesSummary.data);
   const users = list(usersSummary.data);
   const activeRules = rules.filter(r => r.isActive).length;
@@ -140,7 +144,19 @@ export function Admin() {
           canEdit={false}
           cols={['username', 'role']}
           render={{ role: v => <Badge value={v} /> }}
-          fields={[['username'], ['password', 'password'], ['role', ['Operator', 'RegionalManager', 'Admin']]]}
+          fields={[
+            ['username'],
+            ['password', 'password'],
+            ['role', ['Operator', 'RegionalManager', 'Admin']],
+            ['locationId', [['', 'Choose for Operator only'], ...locations.map(l => [l.id, l.name])]],
+            ['region', [['', 'Choose for Regional Manager only'], ...regions]]
+          ]}
+          // send only what the chosen role needs
+          normalize={v => ({
+            ...v,
+            locationId: v.role === 'Operator' && v.locationId ? v.locationId : null,
+            region: v.role === 'RegionalManager' && v.region ? v.region : null
+          })}
         />
       </div>
     </>

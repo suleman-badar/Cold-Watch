@@ -140,7 +140,7 @@ export function Form({ title, fields, initial = {}, submitLabel = 'Save', onSave
             <label key={n}>
               {label(n)}
               {Array.isArray(t) ? (
-                <select name={n} defaultValue={initial[n] !== undefined && initial[n] !== null ? String(initial[n]) : ''} autoFocus={idx === 0} required={n !== 'metric' && n !== 'operator'}>
+                <select name={n} defaultValue={initial[n] !== undefined && initial[n] !== null ? String(initial[n]) : ''} autoFocus={idx === 0} required={!['metric', 'operator', 'locationId', 'region'].includes(n) || (n === 'locationId' && title.includes('room'))}>
                   {t.map(o => { const [v, l] = [].concat(o); return <option key={v} value={v}>{l ?? v}</option>; })}
                 </select>
               ) : (
