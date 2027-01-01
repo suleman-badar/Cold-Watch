@@ -112,9 +112,11 @@ Open http://localhost:5173. `.env.example` defaults to `VITE_MOCK=false` and `VI
 └── README.md
 ```
 
+* System specification: [docs/SPECIFICATION.md](./docs/SPECIFICATION.md)
+* Contribution statement: [docs/CONTRIBUTION_STATEMENT.md](./docs/CONTRIBUTION_STATEMENT.md)
+* Architecture diagrams: [Component Diagram](./docs/diagrams/component-diagram.svg), [ER Diagram](./docs/diagrams/er-diagram.svg) and [Application Architecture Diagram](./docs/diagrams/application-architecture-diagram.svg)
 * Architectural decisions log: [docs/DECISIONS.md](./docs/DECISIONS.md)
 * Folder layout and ownership: [docs/FOLDER_STRUCTURE.md](./docs/FOLDER_STRUCTURE.md)
-* Team work division: [docs/Team_5_Member_Work_Division.md](./docs/Team_5_Member_Work_Division.md)
 
 ## Tech Stack
 * **Backend:** ASP.NET Core 8 Web API, Dapper, Npgsql, DbUp, Swashbuckle (Swagger), JWT Bearer Auth
@@ -123,7 +125,3 @@ Open http://localhost:5173. `.env.example` defaults to `VITE_MOCK=false` and `VI
 * **Testing:** xUnit, Moq, FluentAssertions, PostgreSQL 16 integration tests
 * **Frontend:** React 18, Vite 5, Tailwind CSS 3, React Router 6, Axios
 
-## Git Workflow
-* Branch from `staging` as `<yourname>/<feature>` and open pull requests targeting `staging`.
-* Never push directly to `main`.
-* Never commit secrets (`appsettings.*.Local.json`, `.env` or `.env.local`).

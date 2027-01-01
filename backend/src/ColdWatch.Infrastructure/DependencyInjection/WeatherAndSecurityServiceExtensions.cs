@@ -12,10 +12,8 @@ using Polly.Retry;
 using ColdWatch.Application.Alerts.Interfaces;
 using ColdWatch.Application.Alerts.Services;
 using ColdWatch.Application.Auth.Services;
-using ColdWatch.Infrastructure.Alerts;
 using ColdWatch.Infrastructure.Repositories.Alerts;
 using ColdWatch.Infrastructure.Repositories.Auth;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ColdWatch.Infrastructure.DependencyInjection;
 
@@ -33,9 +31,6 @@ public static class WeatherAndSecurityServiceExtensions
         services.AddScoped<UserService>();
         services.AddScoped<IAlertQueryRepository, AlertQueryRepository>();
         services.AddScoped<AlertQueryService>();
-
-// TryAdd = only if Rabbia's AddRuleEngine() did not already register the real one.
-services.TryAddScoped<IAlertLifecycleService, InterimAlertLifecycleService>();
 
         services.Configure<WeatherWorkerOptions>(
             configuration.GetSection("WeatherWorker"));

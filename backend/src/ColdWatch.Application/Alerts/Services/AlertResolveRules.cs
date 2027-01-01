@@ -22,10 +22,10 @@ public static class AlertResolveRules
                 latestTemperatureC <= ambientMinC + thresholdMargin,
 
             "HumidHigh" when maxHumidity is not null && latestHumidityPct is not null =>
-                latestHumidityPct >= maxHumidity - thresholdMargin,
+                latestHumidityPct >= maxHumidity + thresholdMargin,
 
             "HumidLow" when minHumidity is not null && latestHumidityPct is not null =>
-                latestHumidityPct <= minHumidity + thresholdMargin,
+                latestHumidityPct <= minHumidity - thresholdMargin,
 
             _ => false
         };
