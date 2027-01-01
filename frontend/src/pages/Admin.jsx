@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, list } from '../api/client';
 import { useLoad, Banner, Badge } from '../ui';
 import { Crud, Hero, get } from './Crud';
@@ -13,6 +13,11 @@ export function Admin() {
   const locationData = useLoad(signal => get('/locations', undefined, signal));
   const locations = list(locationData.data);
   const regions = [...new Set(locations.map(l => l.region).filter(Boolean))];
+
+  // without locations the Location and Region dropdowns are empty, so say why
+  useEffect(() => {
+    if (locationData.error) setError(`Could not load locations: ${locationData.error}`);
+  }, [locationData.error]);
 
   const rules = list(rulesSummary.data);
   const users = list(usersSummary.data);
@@ -109,8 +114,8 @@ export function Admin() {
             ['code'],
             ['ruleName'],
             ['condition', ['Heat', 'Cold', 'HumidHigh', 'HumidLow', 'StaleData']],
-            ['metric', [['', 'None (StaleData)'], ['Temperature', 'Temperature'], ['Humidity', 'Humidity']]],
-            ['operator', [['', 'None (StaleData)'], ['GreaterThan', '>'], ['GreaterThanOrEqual', '>='], ['LessThan', '<'], ['LessThanOrEqual', '<=']]],
+            ['metric', [['', 'None (StaleData)'], ['Temperature', 'Temperature'], ['Humidity', 'Humidity']], { required: false }],
+            ['operator', [['', 'None (StaleData)'], ['GreaterThan', '>'], ['GreaterThanOrEqual', '>='], ['LessThan', '<'], ['LessThanOrEqual', '<=']], { required: false }],
             ['thresholdMargin', 'number'],
             ['sustainedHours', 'number'],
             ['horizonHours', 'number'],
@@ -148,8 +153,8 @@ export function Admin() {
             ['username'],
             ['password', 'password'],
             ['role', ['Operator', 'RegionalManager', 'Admin']],
-            ['locationId', [['', 'Choose for Operator only'], ...locations.map(l => [l.id, l.name])]],
-            ['region', [['', 'Choose for Regional Manager only'], ...regions]]
+            ['locationId', [['', 'Choose for Operator only'], ...locations.map(l => [l.id, l.name])], { required: false }],
+            ['region', [['', 'Choose for Regional Manager only'], ...regions], { required: false }]
           ]}
           // send only what the chosen role needs
           normalize={v => ({
